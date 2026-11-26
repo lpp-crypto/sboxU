@@ -67,7 +67,7 @@ cpp_Spectrum cpp_walsh_spectrum(
     cpp_Spectrum count;
     int threads = threads_from_size(s.input_space_size());
 #pragma omp parallel for reduction(aggregateSpectrum:count) num_threads(threads)
-    for( unsigned int b = 1; b < s.input_space_size(); b++)
+    for( unsigned int b = 1; b < s.output_space_size(); b++)
         count.incr_by_counting(cpp_walsh_transform(s.component(b)));
     return count;
 }
