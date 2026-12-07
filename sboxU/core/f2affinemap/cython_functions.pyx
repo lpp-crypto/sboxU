@@ -45,18 +45,20 @@ cdef class F2AffineMap(F2Transformation):
         return dereference(self.cpp_map)(x)
 
     
-    def __add__(self, L : F2AffineMap) -> F2AffineMap:
-        result = F2AffineMap(b"(" + self.name + b"+" + L.name + b")", [], [])
-        result.set_inner_map(dereference((<F2AffineMap>self).cpp_map) + dereference((<F2AffineMap>L).cpp_map))
-        return result
+    def __add__(self, L : F2AffineMap|BinWord) -> F2AffineMap:
+        if isinstance(L, F2AffineMap):
+            result = F2AffineMap(b"(" + self.name + b"+" + L.name + b")", [], [])
+            result.set_inner_map(dereference((<F2AffineMap>self).cpp_map) + dereference((<F2AffineMap>L).cpp_map))
+            return result
+        elif isinstance(L, (int, SAGE_INTEGER)):
+            result = F2AffineMap(b"(" + self.name + b"+" + hex(L).encode() + b")", [], [])
+            result.set_inner_map(dereference((<F2AffineMap>self).cpp_map) + <BinWord>L)
+            return result
+        else:
+            raise NotImplemented("F2AffineMAp can only be added to an integer or another F2AffineMap")
 
-    def __add__(self, cst : BinWord) -> F2AffineMap:
-        result = F2AffineMap(b"(" + self.name + b"+" + hex(cst).encode() + b")", [], [])
-        result.set_inner_map(dereference((<F2AffineMap>self).cpp_map) + cst)
-        return result
-
-    def __radd__(self, cst : BinWord) -> F2AffineMap:
-       return self + cst
+    # def __radd__(self, cst : BinWord) -> F2AffineMap:
+    #    return self + cst
 
     
     def __hash__(self):
@@ -79,6 +81,10 @@ cdef class F2AffineMap(F2Transformation):
             return result
         else:
             raise NotImplemented()
+
+        
+    def is_invertible(self) -> bool:
+        return dereference(self.cpp_map).is_invertible()
 
     
     def inverse(self) -> F2AffineMap | Exception:
@@ -127,7 +133,7 @@ cdef class F2AffineMap(F2Transformation):
     # !TODO! from_blob / to_blob
 
     def __eq__(self,F2AffineMap L) -> bool:
-        return dereference(self.cpp_map).get_image_vectors() == dereference(L.cpp_map).get_image_vectors()
+         return dereference(self.cpp_map).get_image_vectors() == dereference(L.cpp_map).get_image_vectors()
 
 
 # !SECTION! Building F2AffineMap:s

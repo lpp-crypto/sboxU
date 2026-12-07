@@ -209,7 +209,7 @@ cdef class F2Transformation:
             for i, c in enumerate(self.input_casts):
                 if c.is_valid_input(x):
                     return self.output_casts[i](self[c(x)])
-            raise Exception("Could not cast input of type {} to an integer using {}".format(type(x), self.input_cast))
+            raise Exception("Could not cast input of type {} to an integer using {}".format(type(x), self.input_casts))
 
 
     
