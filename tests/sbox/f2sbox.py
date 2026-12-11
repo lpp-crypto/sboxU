@@ -30,6 +30,14 @@ if __name__ == "__main__":
         print("hash(s) =       |", hash(s))
         print("t == [0,1,2,3]  |", t == [0,1,2,3])
         print("t == list(t)    |", t == list(t))
+
+        subsection("Testing comparison")
+        sb0=get_sbox("Midori_Sb0")
+        s=get_sbox("SKINNY_4")
+        print("Comparison between \nsb0:=", sb0.lut(), "\nand s :=", s.lut(), " : ")
+        print("sb0 < s ?", sb0 < s)
+        print("sb0 > s ?", sb0 > s)
+        print("s > sb0 ?", s > sb0)
     
         subsection("testing coordinates")
         

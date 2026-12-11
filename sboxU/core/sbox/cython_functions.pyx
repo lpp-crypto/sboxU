@@ -151,6 +151,26 @@ cdef class S_box(F2Transformation):
     def __ne__(self, s) -> bool:
         return not self.__eq__(s)
 
+    def __lt__(self,s) -> bool:
+        if (self.get_input_length()!= s.get_input_length()):
+            raise Exception("Trying to compare two Sboxes that have different input lengths")
+        elif (self.get_output_length()!= s.get_output_length()):
+            raise Exception("Trying to compare two Sboxes that have different output lengths")
+        else: 
+            x=0
+            while x < self.input_space_size() and self[x]==s[x]:
+                x+=1
+            return (x < self.input_space_size()) and (self[x] < s[x])
+    
+    def __le__(self,s) -> bool :
+        return self.__eq__(s) or self.__lt__(s)
+    
+    def __gt__(self,s) -> bool : 
+        return s.__lt__(self)
+    
+    def __ge__(self,s) -> bool :
+        return s.__le__(self)
+
         
     def __getitem__(self, BinWord x) -> BinWord:
         """Querying the S-box on a specific integer.
