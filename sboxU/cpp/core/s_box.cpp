@@ -85,7 +85,7 @@ cpp_S_box cpp_S_box::operator* (const cpp_S_box &s) const
         throw std::runtime_error("Trying to compose S_boxes of incompatible sizes");
     else
     {
-        std::vector<BinWord> new_lut(lut.size(), 0);
+        std::vector<BinWord> new_lut(s.size(), 0);
         for (unsigned int x=0; x<s.input_space_size(); x++)
             new_lut[x] = lut[s[x]];
         return cpp_S_box(new_lut, s.get_input_length(), output_length);
