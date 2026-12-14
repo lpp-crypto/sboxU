@@ -165,7 +165,7 @@ cdef class S_box(F2Transformation):
     def __le__(self,s) -> bool :
         return self.__eq__(s) or self.__lt__(s)
     
-    def __gt__(self,s) -> bool : 
+    def __gt__(self,s) -> bool :
         return s.__lt__(self)
     
     def __ge__(self,s) -> bool :
@@ -962,18 +962,17 @@ def get_Sbox_from_list(s : list, name, input_casts : list, output_casts : list) 
     elif isinstance(s[0], (MPolynomial)):
         # case of an ANF
         return get_Sbox_from_multivariate_polynomials(s, name, input_casts, output_casts)
-        
+
     elif isinstance(s[0], (int, sage_Integer, list)):
         # case of a LUT
         return get_Sbox_from_lut(s, name, input_casts, output_casts)
 
-    
 def get_Sbox_from_string(key : str, name, input_casts : list, output_casts: list) -> S_box | S_box_fp:
     if name == None:
-        name = key 
+        name = key
     if key in literature_sboxes:
         return get_Sbox_from_sage_SBox(literature_sboxes[key], name, [], [])
-    # !TODO! beter handling of upper/lower case 
+    # !TODO! beter handling of upper/lower case
     else:
         raise Exception("Couldn't figure out what the string meant")
 
@@ -988,12 +987,11 @@ SBOXU_TYPE_TO_FACTORY = {
     bytes        : get_Sbox_from_bytes,
     bytearray    : get_Sbox_from_bytes,
     str          : get_Sbox_from_string,
-    
     Polynomial   : get_Sbox_from_univariate_polynomial,
 }
 
 
-def get_sbox(s, name=None, input_casts=[], output_casts=[]) -> Union[S_box, S_box_fp]:
+def get_sbox(s, name=None, input_casts=[], output_casts=[], output_length=None) -> Union[S_box, S_box_fp]:
     """Turns its input into an object of the S_box class.
 
     If it is already an S_box instance, simply returns its
@@ -1005,7 +1003,7 @@ def get_sbox(s, name=None, input_casts=[], output_casts=[]) -> Union[S_box, S_bo
         name: the name to give the object. If none is provided, one will be picked using `sboxU_SBOXES_COUNTER`.
         input_casts: a list of casts that are allowed for this S_box.
         output_cast: the function to apply to the integer output when querying the LUT.
-
+        output_length: an integer specifying the number of output branches, if s is a F2-sbox
     """
 
     if isinstance(s, (S_box)):
@@ -1016,21 +1014,29 @@ def get_sbox(s, name=None, input_casts=[], output_casts=[]) -> Union[S_box, S_bo
         (<S_box>sprime).set_inner_sbox(<cpp_S_box>(dereference((<S_box>s).cpp_sb)))
         return sprime
     elif isinstance(s, (S_box_fp)):
-        sprime = S_box_fp(name=s.name)                            
+        sprime = S_box_fp(name=s.name)
         (<S_box_fp>sprime).set_inner_sbox(<cpp_S_box_fp>(dereference((<S_box_fp>s).cpp_sb)))
         return sprime
     else:
         t = type(s)
+        output = None
         if t in SBOXU_TYPE_TO_FACTORY.keys():
-            return SBOXU_TYPE_TO_FACTORY[t](s, name, input_casts, output_casts)
+            output = SBOXU_TYPE_TO_FACTORY[t](s, name, input_casts, output_casts)
         elif isinstance(s, Polynomial):
             # this separate test is needed because `Polynomial` is not a real type, it is a collection of types
-            return SBOXU_TYPE_TO_FACTORY[Polynomial](s, name, input_casts, output_casts)
+            output = SBOXU_TYPE_TO_FACTORY[Polynomial](s, name, input_casts, output_casts)
         elif hasattr(s, "get_sbox"):
-                return s.get_sbox() 
+            output = s.get_sbox()
         else:
             raise NotImplementedError("Cannot build an Sbox from this input type")
-            
+        ## If it is a F2-sbox, check if the output size has been set
+        if isinstance(output, (S_box)):
+            if output_length is not None:
+                # Check if the output size the user wants against the one already set
+                prev_out_length = output.get_output_length()
+                if output_length > prev_out_length :
+                    dereference((<S_box>output).cpp_sb).set_output_length(output_length)
+        return output
 
 # !SUBSECTION! Other basic structures
 

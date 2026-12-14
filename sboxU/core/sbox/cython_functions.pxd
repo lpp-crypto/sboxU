@@ -28,6 +28,7 @@ cdef extern from "../../cpp/core/s_box.hpp":
         int64_t input_space_size()
         int64_t get_output_length()
         int64_t output_space_size()
+        void set_output_length(int64_t ouput_length)
         bool is_invertible()
         cpp_S_box inverse() except +
         cpp_S_box component(BinWord a)
@@ -43,7 +44,7 @@ cdef extern from "../../cpp/core/s_box.hpp":
     std_vector[std_vector[BinWord]] cpp_cycle_decomposition(const cpp_S_box &s)
 
 
-# !SUBSECTION! Loading the cpp file 
+# !SUBSECTION! Loading the cpp file
 cdef extern from "../../cpp/core/s_box.cpp":
     pass
 

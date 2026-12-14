@@ -33,6 +33,10 @@ public:
         output_length(s->get_output_length())
     {} ;
 
+    inline void set_output_length(Integer output_length){
+        this->output_length = output_length;
+    }
+
     cpp_S_box(std::vector<BinWord> _lut,
             Integer _input_length,
             Integer _output_length) ;
