@@ -194,7 +194,7 @@ def get_F2AffineMap_from_univariate_Polynomial(l : Polynomial, c=None, input_len
     # building the mapping
     imgs = [oplus(c, f2i(l(i2f(1 << i)))) for i in range(0, n)] # we need to remove the constant part from the polynomial images
     result = F2AffineMap(None, [], [])
-    result.set_inner_map(cpp_F2AffineMap(<std_vector[BinWord]>imgs, c))
+    result.set_inner_map(cpp_F2AffineMap(<std_vector[BinWord]>imgs, int(c)))
     return result
     
 
@@ -261,7 +261,7 @@ def get_F2AffineMap_from_Matrix(l, c=None, input_length=None, output_length=None
             imgs.append(y_bin)
     # final steps
     result = F2AffineMap(None, [], [])
-    result.set_inner_map(cpp_F2AffineMap(<std_vector[BinWord]>imgs, c))
+    result.set_inner_map(cpp_F2AffineMap(<std_vector[BinWord]>imgs, int(c)))
     return result
     
     
