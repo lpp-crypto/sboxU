@@ -1034,8 +1034,10 @@ def get_sbox(s, name=None, input_casts=[], output_casts=[], output_length=None) 
             if output_length is not None:
                 # Check if the output size the user wants against the one already set
                 prev_out_length = output.get_output_length()
-                if output_length > prev_out_length :
+                if output_length >= prev_out_length :
                     dereference((<S_box>output).cpp_sb).set_output_length(output_length)
+                else :
+                    raise Exception(f"Tried to provide an output_length with value {ouput_length} when building S_box from object {repr(s)}, while the output length should be at least {prev_out_length} bits to represent the highest element from the LUT")
         return output
 
 # !SUBSECTION! Other basic structures
