@@ -11,7 +11,7 @@ from cython.operator cimport dereference
 # !SUBSECTION! The Spectrum class
 
 cdef class Spectrum:
-    def __init__(self, name):
+    def __init__(self, name=b"Spc"):
         self.name = name
         self.cpp_sp = make_unique[cpp_Spectrum]()
 
@@ -104,27 +104,16 @@ cdef class Spectrum:
 # !SUBSECTION! A Spectrum factory
 
 
-def get_Spectrum(x, name="Spc"):
+def get_Spectrum(x) -> Spectrum :
+    result = Spectrum()
     if isinstance(x, (list)):
-        result = Spectrum()
         result.incr_by_counting(x)
-        return result
-    if isinstance(x, (dict)):
+    elif isinstance(x, (dict)):
         if all(isinstance(key, (int,sage_Integer)) and isinstance(key, (int,sage_Integer)) for key in x):
-            result = Spectrum()
             for key in x :
                 result.incr_by_amount(int(key),int(x[key]))
-            return result
         else :
             raise NotImplementedError(f"Cannot convert dictionnary {x} whose entries are not of type int or sage Integer to a spectrum")
-    else:
-        result = Spectrum(name)
-        if isinstance(x, list):
-            result.incr_by_counting(x)
-        elif isinstance(x, dict):
-            for k in x.keys():
-                result.incr_by_amount(k, x[k])
-        else:
-            raise NotImplementedError("{} is not a valid input type for get_Spectrum".format(type(x)))
-        return result
-
+    else :
+        raise NotImplementedError("{} is not a valid input type for get_Spectrum".format(type(x)))
+    return result
